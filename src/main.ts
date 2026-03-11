@@ -1,0 +1,18 @@
+import Fastify from 'fastify';
+
+const server = Fastify({
+  logger: true,
+});
+
+server.get('/', async () => {
+  return { status: 'ok' };
+});
+
+const start = async () => {
+  const port = Number(process.env.PORT) || 3000;
+  const host = process.env.HOST || '0.0.0.0';
+
+  await server.listen({ port, host });
+};
+
+start();

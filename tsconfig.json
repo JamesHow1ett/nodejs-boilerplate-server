@@ -10,7 +10,11 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "declaration": true
+    "declaration": true,
+    "baseUrl": ".",
+    "paths": {
+      "@app/*": ["src/app/*"]
+    },
   },
   "include": ["src"],
   "exclude": ["node_modules", "dist"]

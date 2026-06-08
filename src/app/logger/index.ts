@@ -3,7 +3,7 @@ import pretty from 'pino-pretty';
 import { config } from '../config/app.config';
 import type { DestinationStream, LoggerOptions } from 'pino';
 
-const isDev = config.NODE_ENV === 'dev';
+const isDev = ['dev', 'local'].includes(config.NODE_ENV);
 const fallbackLogLevel = isDev ? 'debug' : 'info';
 
 const baseLoggerOptions: LoggerOptions = {

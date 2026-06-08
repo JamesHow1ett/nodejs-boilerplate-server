@@ -1,2 +1,72 @@
+# Dependencies
 node_modules/
+.pnp/
+.pnp.js
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# Build output
 dist/
+build/
+out/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Caches
+.cache/
+.npm/
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+.parcel-cache/
+
+# Coverage / test output
+coverage/
+.nyc_output/
+*.lcov
+
+# Editor / IDE
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Temp
+tmp/
+temp/
+*.pid
+*.seed
+*.pid.lock
+
+# AI Tools
+.claude
+.omc

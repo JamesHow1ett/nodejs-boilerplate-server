@@ -4,11 +4,11 @@
   "description": "NodeJS + Fastify boilerplate server app",
   "license": "ISC",
   "author": "",
-  "type": "commonjs",
+  "type": "module",
   "main": "dist/main.js",
   "scripts": {
     "dev": "nodemon",
-    "build": "esbuild src/main.ts --bundle --platform=node --outfile=dist/main.js --packages=external",
+    "build": "node esbuild.config.js",
     "start": "node dist/main.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

@@ -1,0 +1,11 @@
+# Minimal dev image — source is bind-mounted at runtime; this image only
+# provides Node + dependencies so nodemon/tsx hot-reload works inside the container.
+FROM node:22-alpine
+
+WORKDIR /app
+
+# Install dependencies first (layer is cached unless package-lock changes)
+COPY package*.json ./
+RUN npm ci
+
+CMD ["npm", "run", "dev"]

@@ -1,0 +1,51 @@
+# Local development Docker Compose
+# Usage:
+#   docker compose up -d postgres        # start only the DB
+#   docker compose up                    # start full stack (DB + server)
+#
+# The `server` service bind-mounts the repo so nodemon hot-reload works.
+# Copy .env.example → .env before starting.
+
+services:
+  # ─── Postgres ────────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hydration
+      POSTGRES_PASSWORD: hydration
+      POSTGRES_DB: hydration
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hydration -d hydration"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ─── API Server (hot-reload dev) ─────────────────────────────────────────────
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Override DATABASE_URL so the app reaches the `postgres` service, not localhost
+      DATABASE_URL: postgresql://hydration:hydration@postgres:5432/hydration
+    ports:
+      - "3000:3000"
+    volumes:
+      # Bind-mount source so nodemon picks up changes without rebuilding the image
+      - .:/app
+      # Keep the container's node_modules isolated from the host
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

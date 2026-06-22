@@ -13,7 +13,8 @@ Fastify plugins wrapped with `fastify-plugin` (`fp`) so their decorators and reg
 | `axilix.plugin.ts` | Awilix DI plugin — registers `@fastify/awilix` with `disposeOnClose: true` and `disposeOnResponse: true`, then calls `diContainer.initialize(fastify)`. **Must run before any plugin or route that resolves DI dependencies.** Filename misspelling is intentional/historical (see notes below). |
 | `cors.plugin.ts` | Registers `@fastify/cors` with credentials, methods `[GET, HEAD, POST, PATCH, PUT]`, and allowed headers `[Authorization, Content-Type]`. |
 | `cookie.plugin.ts` | Registers `@fastify/cookie` with default options. |
-| `register.ts` | `registerPlugins(fastify)` — composes all plugins in order: awilix → cors → cookies. |
+| `auth.plugin.ts` | Two concerns: (1) HTTP→ALS scope bridge — `onRequest` hook binds `request.diScope` into AsyncLocalStorage so `AppService.aroundExecute` can resolve `unitOfWork` via `getActiveScope()`; (2) Cognito JWT verifier — pre-warms JWKS, exposes `fastify.verifyAuth` preHandler decorator that verifies Bearer tokens, JIT-provisions users, sets `request.user`. Gracefully no-ops (401 with clear message) when Cognito env vars are absent. |
+| `register.ts` | `registerPlugins(fastify)` — composes all plugins in order: awilix → cors → cookies → auth. |
 
 ## Subdirectories
 

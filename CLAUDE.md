@@ -17,6 +17,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 No test framework is wired in yet — there is no `test` script. Verify changes via `typecheck`, `lint`, `build`, and manual curl against `/health` and `/health/ping`.
 
+### Consuming @oskorokhod/usecase
+The service-layer core (`ServiceBase`, `ServiceError`, `Validator`) is an external dependency: **[`@oskorokhod/usecase`](https://www.npmjs.com/package/@oskorokhod/usecase)**, published to the public npm registry. A plain `npm install` pulls it in — no special registry configuration required.
+
+`zod` (`^4.3.6`, already a direct dependency here) satisfies the package's peer dependency and is shared as a single instance — do not let a second zod copy slip in.
+
 ## Architecture
 
 ### Two-layer entry point
@@ -45,7 +50,13 @@ Routes resolve dependencies via `diContainer.get(...)` at registration time, so 
 **When adding a new injectable, both the interface entry and the `NameAndRegistrationPair` entry must be added in the same registry file** — TypeScript will catch any drift between them. Route files always resolve via `diContainer.get('name')`, never via `fastify.diContainer` directly.
 
 ### ServiceBase pipeline
-`src/app/base/service.base.ts` defines the abstract `ServiceBase<TValidParams, TServiceResult>`. Every concrete service follows this pipeline driven by `run(inputData)`:
+`ServiceBase`, `ServiceError`, and `Validator`/`IValidator` live in the external **`@oskorokhod/usecase`** package (extracted from this repo; see its README). Import them from `'@oskorokhod/usecase'`, **not** from `@app/base/*` — the local copies were removed during the extraction:
+
+```ts
+import { ServiceBase, ServiceError } from '@oskorokhod/usecase';
+```
+
+The package is published on the public npm registry — see "Consuming @oskorokhod/usecase" above. The abstract `ServiceBase<TValidParams, TServiceResult>` drives every concrete service through this pipeline via `run(inputData)`:
 
 ```
 validate() → checkPermissions() → aroundExecute() → execute() → onSuccess | onError
@@ -55,12 +66,12 @@ validate() → checkPermissions() → aroundExecute() → execute() → onSucces
 - `aroundExecute(cleanData, proceed)` is the wrapping seam for cross-cutting concerns (transactions, retries) — override and call `proceed(cleanData)`.
 - `execute()` and `checkPermissions()` are abstract; `onSuccess`/`onError` default to no-ops.
 - For ad-hoc rules, use `validateWithRules<T>(data, rules)` (does *not* cache).
-- Validation failures throw `ServiceError` (`src/app/base/service.error.ts`) with structured `fields` (auto-converted from `ZodError` when needed) and a `code` (default `'VALIDATION_ERROR'`).
+- Validation failures throw `ServiceError` with structured `fields` (auto-converted from `ZodError` when needed) and a `code` (default `'VALIDATION_ERROR'`).
 
 ### Validation everywhere via Zod
 - Env parsing: `src/app/config/app.config.ts` validates `process.env` at import time. Always import `config` rather than touching `process.env` elsewhere.
 - Request/response schemas: `fastify-type-provider-zod` is registered in `server.ts`. Route schemas live in `src/app/schemas/*.schema.ts`. Status codes use `HTTP_CODES.*` from `src/app/constants/http-codes.ts` rather than literal numbers.
-- Service-layer validation: `src/app/validator/schema.validator.ts` exposes `IValidator`/`Validator`; `ServiceBase` uses it through the cached path.
+- Service-layer validation: `Validator`/`IValidator` are provided by the `@oskorokhod/usecase` package; `ServiceBase` uses them through the cached path.
 
 ### Error pipeline
 - `globalErrorHandler` in `src/app/middleware/gloabl-error-handler.ts` (filename misspells "global") catches every thrown error. It maps `error.statusCode` directly when present, treats `error.validation` as a 400 "Validation Error", and otherwise returns 500.

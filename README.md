@@ -112,10 +112,9 @@ src/
     ├── server.ts                    # Fastify instance setup
     ├── app.ts                       # Composition root
     ├── base/
-    │   ├── service.base.ts          # Abstract service pipeline
-    │   ├── service.error.ts         # ServiceError definition
     │   ├── base.controller.ts       # Thin controller base with logger
     │   └── type-safe-fetch.ts       # HTTP client with error handling
+    │                                # ServiceBase/ServiceError/Validator → '@oskorokhod/usecase' package
     ├── config/
     │   └── app.config.ts            # Zod-validated environment config
     ├── constants/
@@ -138,7 +137,6 @@ src/
     │   └── cookie.plugin.ts         # Cookie parsing
     ├── routes/                      # Route definitions
     ├── schemas/                     # Zod schemas for validation
-    ├── validator/                   # Validator utility
     └── logger/                      # Logging configuration
 ```
 

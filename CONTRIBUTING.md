@@ -39,11 +39,17 @@ async handle(request: Request, reply: Reply) {
 
 ### Services
 
-Implement business logic in `ServiceBase` subclasses:
+Implement business logic in `ServiceBase` subclasses (imported from the `@oskorokhod/usecase` package):
 
 ```typescript
+import { ServiceBase } from '@oskorokhod/usecase';
+
 export class CreateUserService extends ServiceBase<CreateUserParams, User> {
   static validation = CreateUserSchema;
+
+  async checkPermissions(): Promise<boolean> {
+    return true;
+  }
 
   async execute(cleanData: CreateUserParams): Promise<User> {
     // Business logic here
@@ -67,7 +73,7 @@ export default fp(async (fastify) => {
 - Review `CLAUDE.md` for detailed architecture and design decisions
 - Check `AGENTS.md` files in each directory for local conventions
 - See `src/app/config/app.config.ts` for all configuration options
-- Consult `src/app/base/service.base.ts` for the service pipeline
+- Consult the [`@oskorokhod/usecase`](https://www.npmjs.com/package/@oskorokhod/usecase) package README for the service pipeline (`ServiceBase`)
 - Read `ARCHITECTURE.md` for a deeper dive into system design
 
 ## Adding a New Endpoint
@@ -182,13 +188,16 @@ Configuration is validated at startup — invalid values will prevent the server
 The `ServiceBase` pipeline handles validation and error transformation automatically:
 
 ```typescript
+import { ServiceBase, ServiceError } from '@oskorokhod/usecase';
+
 export class MyService extends ServiceBase<MyParams, MyResult> {
   static validation = MyParamsSchema;
 
-  async checkPermissions(cleanData: MyParams): Promise<void> {
+  async checkPermissions(cleanData: MyParams): Promise<boolean> {
     if (!cleanData.userId) {
-      throw new ServiceError('UNAUTHORIZED', 'User ID required');
+      throw new ServiceError({ code: 'UNAUTHORIZED', fields: { userId: 'REQUIRED' } });
     }
+    return true;
   }
 
   async execute(cleanData: MyParams): Promise<MyResult> {

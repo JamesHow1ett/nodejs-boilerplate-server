@@ -98,6 +98,8 @@ When adding a new injectable, update both the interface entry and the registrati
 
 ## Service Layer Pipeline
 
+`ServiceBase`, `ServiceError`, and `Validator` are provided by the external **[`@oskorokhod/usecase`](https://www.npmjs.com/package/@oskorokhod/usecase)** package (extracted from this repo, published on the public npm registry — see `CLAUDE.md` → "Consuming @oskorokhod/usecase"). Import them from `'@oskorokhod/usecase'`.
+
 All business logic inherits `ServiceBase<TValidParams, TServiceResult>` and follows this pipeline:
 
 ```mermaid

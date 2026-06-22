@@ -17,7 +17,7 @@ Core application layer. Composes the Fastify server: assembles plugins, wires ro
 
 | Directory | Purpose |
 |-----------|---------|
-| `base/` | Reusable base classes — `BaseController`, `ServiceBase`, `ServiceError`, `typeSafeFetch` (see `base/AGENTS.md`) |
+| `base/` | Reusable base classes — `BaseController`, `typeSafeFetch` (see `base/AGENTS.md`). `ServiceBase`/`ServiceError`/`Validator` now come from the external `@oskorokhod/usecase` package. |
 | `config/` | Environment configuration parsed via Zod (see `config/AGENTS.md`) |
 | `constants/` | Cross-cutting constants such as HTTP status codes (see `constants/AGENTS.md`) |
 | `controllers/` | HTTP route controllers, all extending `BaseController` (see `controllers/AGENTS.md`) |
@@ -28,7 +28,6 @@ Core application layer. Composes the Fastify server: assembles plugins, wires ro
 | `plugins/` | Fastify plugins wrapped with `fastify-plugin` (see `plugins/AGENTS.md`) |
 | `routes/` | Route registration grouped by feature (see `routes/AGENTS.md`) |
 | `schemas/` | Shared Zod schemas for requests/responses (see `schemas/AGENTS.md`) |
-| `validator/` | Generic Zod-based `Validator` wrapper used by `ServiceBase` (see `validator/AGENTS.md`) |
 
 ## For AI Agents
 

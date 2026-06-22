@@ -54,6 +54,18 @@ class DependencyInjection {
     return scope.resolve(name);
   }
 
+  /**
+   * Creates a child scope from the root container.
+   * SCOPED registrations get a fresh instance per scope; singletons are shared.
+   * The caller is responsible for calling `scope.dispose()` when done.
+   */
+  createScope<T extends object = object>(): AwilixContainer<ICradle & T> {
+    if (!this.container) {
+      throw new Error('DI container is not initialized. Call initialize() first.');
+    }
+    return this.container.createScope<T>();
+  }
+
   get isInitialized(): boolean {
     return this.container !== null;
   }

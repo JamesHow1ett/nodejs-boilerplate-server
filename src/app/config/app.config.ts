@@ -20,13 +20,39 @@ const configSchema = zod.object({
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
 
-  // Database
-  // DATABASE_URL: zod.string(),
-  // DB_HOST: zod.string().default('localhost'),
-  // DB_PORT: zod.coerce.number().default(5432),
-  // DB_NAME: zod.string(),
-  // DB_USER: zod.string(),
-  // DB_PASS: zod.string(),
+  // Database — required; supply via DATABASE_URL=postgres://... in .env
+  DATABASE_URL: zod.string().url(),
+
+  // AWS / Cognito — optional in local dev (no Cognito pool needed to boot)
+  AWS_REGION: zod.string().default('us-east-1'),
+  COGNITO_USER_POOL_ID: zod.string().optional(),
+  COGNITO_CLIENT_ID: zod.string().optional(),
+  /** Hosted-UI base URL, e.g. https://my-pool.auth.us-east-1.amazoncognito.com */
+  COGNITO_HOSTED_UI_DOMAIN: zod.string().url().optional(),
+
+  // Google OAuth — optional in local dev
+  GOOGLE_CLIENT_ID: zod.string().optional(),
+  GOOGLE_CLIENT_SECRET: zod.string().optional(),
+
+  // Web Push (VAPID) — optional in local dev (push notifications won't fire)
+  VAPID_PUBLIC_KEY: zod.string().optional(),
+  VAPID_PRIVATE_KEY: zod.string().optional(),
+  /** VAPID subject, e.g. mailto:admin@example.com */
+  VAPID_SUBJECT: zod.string().optional(),
+
+  // Cookie signing — optional in local dev; must be ≥32 chars in production
+  COOKIE_SECRET: zod.string().min(32).optional(),
+
+  // CORS — single same-origin host; optional in local dev (defaults to no restriction)
+  CORS_ORIGIN: zod.string().optional(),
+
+  // Business logic thresholds
+  /** Minutes after which a logged intake is considered stale. Default 30. */
+  MAX_STALENESS_MINUTES: zod.coerce.number().default(30),
+  /** Maximum safe daily intake in mL. Default 4000. */
+  DAILY_SAFE_MAX_ML: zod.coerce.number().default(4000),
+  /** Maximum intake per single interval in mL. Default 750. */
+  PER_INTERVAL_MAX_ML: zod.coerce.number().default(750),
 });
 
 export const config = configSchema.parse(process.env);

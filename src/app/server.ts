@@ -16,6 +16,7 @@ export async function createServer(testStream?: DestinationStream): Promise<Fast
   const server = Fastify({
     logger: loggerConfig,
     trustProxy: true,
+    handlerTimeout: config.HANDLER_TIMEOUT_MS,
   });
 
   // Add schema validator and serializer

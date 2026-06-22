@@ -15,7 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | Production bundle (esbuild → `dist/main.js`) | `npm run build` |
 | Run built bundle | `npm run start` |
 
-No test framework is wired in yet — there is no `test` script. Verify changes via `typecheck`, `lint`, `build`, and manual curl against `/health` and `/health/ping`.
+Unit and property tests run via `npm test` (Vitest). Verify changes via `typecheck`, `lint`, `build`, `npm test`, and manual curl against `/health` and `/health/ping`.
 
 ### Consuming @oskorokhod/usecase
 The service-layer core (`ServiceBase`, `ServiceError`, `Validator`) is an external dependency: **[`@oskorokhod/usecase`](https://www.npmjs.com/package/@oskorokhod/usecase)**, published to the public npm registry. A plain `npm install` pulls it in — no special registry configuration required.
@@ -83,7 +83,7 @@ validate() → checkPermissions() → aroundExecute() → execute() → onSucces
 
 ## Conventions
 
-- Module system: CommonJS (`"type": "commonjs"`). Be deliberate with ESM-only deps.
+- Module system: ESM (`"type": "module"`, esbuild `format: 'esm'`, tsx ESM dev). Be deliberate with CJS-only deps.
 - Path alias: `@app/*` → `src/app/*` (defined in `tsconfig.json`). Prefer it over deep relative imports from inside `src/app/`.
 - TypeScript: `strict: true`; ESLint enforces `@typescript-eslint/consistent-type-imports` — use `import type { … }` for type-only imports.
 - Plugins must be wrapped with `fastify-plugin` (`fp`) so decorators/registrations escape encapsulation.

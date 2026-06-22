@@ -11,7 +11,7 @@ export default defineConfig([
     files: ['src/**/*.ts'],
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',
-      '@typescript-eslint/no-empty-object-type': ['error', { allowInterfaces: true }],
+      '@typescript-eslint/no-empty-object-type': ['error', { allowInterfaces: 'always' }],
     },
   },
   globalIgnores(['dist/', 'node_modules/']),

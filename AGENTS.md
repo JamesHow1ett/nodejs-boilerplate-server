@@ -10,7 +10,7 @@ NodeJS + Fastify boilerplate server application written in TypeScript. Provides 
 | File | Description |
 |------|-------------|
 | `package.json` | Project manifest — dependencies, scripts (`dev`, `build`, `start`, `lint`, `lint:fix`, `format`, `typecheck`) |
-| `tsconfig.json` | TypeScript compiler configuration — strict mode, ES2022 target, CommonJS module, `@app/*` path alias to `src/app/*` |
+| `tsconfig.json` | TypeScript compiler configuration — strict mode, ES2022 target, ESM module, `@app/*` path alias to `src/app/*` |
 | `eslint.config.mjs` | Flat ESLint configuration using `defineConfig`, with `typescript-eslint` recommended rules and Prettier integration |
 | `nodemon.json` | Dev watcher — runs `tsx src/main.ts`, watches `src/`, ext `ts` |
 | `.prettierrc` | Prettier config — single quotes, semicolons, trailing commas, 100 col, 2-space tab |
@@ -31,7 +31,7 @@ NodeJS + Fastify boilerplate server application written in TypeScript. Provides 
 ## For AI Agents
 
 ### Working In This Directory
-- This is a CommonJS project (`"type": "commonjs"` in package.json) — keep that in mind when adding new modules or thinking about ESM-only deps.
+- This is an ESM project (`"type": "module"` in package.json, esbuild `format: 'esm'`, tsx ESM dev) — keep that in mind when adding new modules or thinking about CJS-only deps.
 - Builds use `esbuild` to bundle `src/main.ts` to `dist/main.js`, with all `node_modules` left as externals (`--packages=external`).
 - Always use the `@app/*` path alias when importing from inside `src/app/*` — it is defined in `tsconfig.json`.
 - TypeScript is `strict: true`; no `any` shortcuts.
